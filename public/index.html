@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>معالج صور تحدي الصور</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #eee;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #888;
+            font-size: 1.1em;
+        }
+
+        .category-display {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+        }
+
+        .category-display h2 {
+            color: #667eea;
+            font-size: 1.5em;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #888;
+            font-size: 0.9em;
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(90deg, #11998e, #38ef7d);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(17, 153, 142, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(90deg, #eb3349, #f45c43);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #eee;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .upload-zone {
+            border: 3px dashed rgba(102, 126, 234, 0.5);
+            border-radius: 15px;
+            padding: 50px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .upload-zone h3 {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .upload-zone p {
+            color: #888;
+            margin-bottom: 20px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .sessions-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .sessions-panel h3 {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .sessions-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .session-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .session-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+
+        .session-card.active {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .session-card h4 {
+            margin-bottom: 5px;
+            color: #eee;
+        }
+
+        .session-card .meta {
+            font-size: 0.85em;
+            color: #888;
+        }
+
+        .session-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .session-actions button {
+            padding: 5px 10px;
+            font-size: 0.8em;
+            border-radius: 5px;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .item-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .item-image {
+            width: 100%;
+            height: 200px;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .item-image img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .item-image .no-image {
+            color: #666;
+            text-align: center;
+        }
+
+        .item-image .image-actions {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            gap: 10px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .item-card:hover .image-actions {
+            opacity: 1;
+        }
+
+        .image-actions button {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85em;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            transition: background 0.3s;
+        }
+
+        .image-actions button:hover {
+            background: #667eea;
+        }
+
+        .item-content {
+            padding: 20px;
+        }
+
+        .item-number {
+            font-size: 0.85em;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .item-text {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            color: #eee;
+            font-size: 1.1em;
+            resize: vertical;
+            min-height: 60px;
+            margin-bottom: 15px;
+        }
+
+        .item-text:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .difficulty-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .difficulty-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .difficulty-btn.easy {
+            background: rgba(17, 153, 142, 0.2);
+            color: #38ef7d;
+        }
+
+        .difficulty-btn.easy.active, .difficulty-btn.easy:hover {
+            background: rgba(17, 153, 142, 0.4);
+            border-color: #38ef7d;
+        }
+
+        .difficulty-btn.medium {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+
+        .difficulty-btn.medium.active, .difficulty-btn.medium:hover {
+            background: rgba(255, 193, 7, 0.4);
+            border-color: #ffc107;
+        }
+
+        .difficulty-btn.hard {
+            background: rgba(235, 51, 73, 0.2);
+            color: #eb3349;
+        }
+
+        .difficulty-btn.hard.active, .difficulty-btn.hard:hover {
+            background: rgba(235, 51, 73, 0.4);
+            border-color: #eb3349;
+        }
+
+        .item-actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .delete-btn {
+            background: transparent;
+            border: none;
+            color: #eb3349;
+            cursor: pointer;
+            padding: 5px 10px;
+            font-size: 0.9em;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+
+        .delete-btn:hover {
+            opacity: 1;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a1a2e;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #eee;
+            font-size: 1em;
+            margin-bottom: 15px;
+        }
+
+        .modal-content input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-left-color: #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #888;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .items-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>معالج صور تحدي الصور</h1>
+            <p>ارفع ملف JSON، عدّل العناصر، ونزّل الصور مضغوطة</p>
+        </header>
+
+        <!-- منطقة الرفع -->
+        <div class="upload-zone" id="uploadZone">
+            <h3>ارفع ملف JSON</h3>
+            <p>اسحب الملف هنا أو اضغط للاختيار</p>
+            <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                اختر ملف
+            </button>
+            <input type="file" id="fileInput" accept=".json" onchange="handleFileUpload(event)">
+        </div>
+
+        <!-- الجلسات السابقة -->
+        <div class="sessions-panel" id="sessionsPanel">
+            <h3>الجلسات السابقة</h3>
+            <div class="sessions-list" id="sessionsList">
+                <!-- يتم ملؤها بـ JavaScript -->
+            </div>
+        </div>
+
+        <!-- معلومات الفئة -->
+        <div class="category-display" id="categoryDisplay" style="display: none;">
+            <h2 id="categoryName">الفئة</h2>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value" id="totalItems">0</div>
+                    <div class="stat-label">عنصر</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="easyCount">0</div>
+                    <div class="stat-label">سهل</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="mediumCount">0</div>
+                    <div class="stat-label">متوسط</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="hardCount">0</div>
+                    <div class="stat-label">صعب</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- الأزرار -->
+        <div class="actions" id="mainActions" style="display: none;">
+            <button class="btn btn-primary" onclick="addItem()">
+                + إضافة عنصر
+            </button>
+            <button class="btn btn-success" onclick="downloadZip()">
+                تحميل ZIP
+            </button>
+            <button class="btn btn-secondary" onclick="showRenameModal()">
+                تغيير الاسم
+            </button>
+        </div>
+
+        <!-- قائمة العناصر -->
+        <div class="items-grid" id="itemsGrid">
+            <!-- يتم ملؤها بـ JavaScript -->
+        </div>
+    </div>
+
+    <!-- Modal لإدخال URL -->
+    <div class="modal" id="urlModal">
+        <div class="modal-content">
+            <h3>إضافة صورة من رابط</h3>
+            <input type="url" id="imageUrlInput" placeholder="https://example.com/image.jpg">
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeUrlModal()">إلغاء</button>
+                <button class="btn btn-primary" onclick="submitImageUrl()">إضافة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal لتغيير الاسم -->
+    <div class="modal" id="renameModal">
+        <div class="modal-content">
+            <h3>تغيير اسم الجلسة</h3>
+            <input type="text" id="sessionNameInput" placeholder="اسم الجلسة">
+            <input type="text" id="sessionCategoryInput" placeholder="الفئة">
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeRenameModal()">إلغاء</button>
+                <button class="btn btn-primary" onclick="submitRename()">حفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let items = [];
+        let category = '';
+        let currentSession = null;
+        let currentItemIndex = null;
+
+        // تحميل الجلسات عند فتح الصفحة
+        document.addEventListener('DOMContentLoaded', loadSessions);
+
+        // دعم السحب والإفلات
+        const uploadZone = document.getElementById('uploadZone');
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file && file.name.endsWith('.json')) {
+                processFile(file);
+            }
+        });
+
+        async function loadSessions() {
+            try {
+                const res = await fetch('/api/sessions');
+                const data = await res.json();
+                renderSessions(data.sessions);
+                if (data.currentSession) {
+                    loadSession(data.currentSession);
+                }
+            } catch (err) {
+                console.error('Error loading sessions:', err);
+            }
+        }
+
+        function renderSessions(sessions) {
+            const list = document.getElementById('sessionsList');
+            if (sessions.length === 0) {
+                list.innerHTML = '<p style="color: #666;">لا توجد جلسات سابقة</p>';
+                return;
+            }
+
+            list.innerHTML = sessions.map(s => `
+                <div class="session-card ${s.id === currentSession ? 'active' : ''}" onclick="loadSession('${s.id}')">
+                    <h4>${s.name}</h4>
+                    <div class="meta">
+                        ${s.category ? `<div>الفئة: ${s.category}</div>` : ''}
+                        <div>${s.itemsCount} عنصر</div>
+                        <div>${formatSize(s.size)}</div>
+                    </div>
+                    <div class="session-actions" onclick="event.stopPropagation()">
+                        <button class="btn btn-danger" onclick="deleteSession('${s.id}')">حذف</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function loadSession(sessionId) {
+            try {
+                const res = await fetch(`/api/sessions/${sessionId}`);
+                const data = await res.json();
+                if (data.success) {
+                    items = data.items;
+                    category = data.category;
+                    currentSession = sessionId;
+                    renderItems();
+                    updateStats();
+                    showMainUI();
+                    loadSessions(); // تحديث القائمة لإظهار الجلسة النشطة
+                }
+            } catch (err) {
+                console.error('Error loading session:', err);
+            }
+        }
+
+        async function deleteSession(sessionId) {
+            if (!confirm('هل أنت متأكد من حذف هذه الجلسة؟')) return;
+
+            try {
+                await fetch(`/api/sessions/${sessionId}`, { method: 'DELETE' });
+                if (sessionId === currentSession) {
+                    currentSession = null;
+                    items = [];
+                    category = '';
+                    hideMainUI();
+                }
+                loadSessions();
+            } catch (err) {
+                console.error('Error deleting session:', err);
+            }
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                processFile(file);
+            }
+        }
+
+        async function processFile(file) {
+            try {
+                const text = await file.text();
+                const data = JSON.parse(text);
+
+                // التحقق من الصيغة
+                if (!data.items || !Array.isArray(data.items)) {
+                    alert('صيغة الملف غير صحيحة. يجب أن يحتوي على مصفوفة items.');
+                    return;
+                }
+
+                // رفع للسيرفر
+                const res = await fetch('/api/upload', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        items: data.items,
+                        category: data.category || '',
+                        sessionName: data.category || file.name.replace('.json', '')
+                    })
+                });
+
+                const result = await res.json();
+                if (result.success) {
+                    items = result.items;
+                    category = result.category;
+                    currentSession = result.sessionId;
+                    renderItems();
+                    updateStats();
+                    showMainUI();
+                    loadSessions();
+                }
+            } catch (err) {
+                alert('خطأ في قراءة الملف: ' + err.message);
+            }
+        }
+
+        function showMainUI() {
+            document.getElementById('categoryDisplay').style.display = 'block';
+            document.getElementById('mainActions').style.display = 'flex';
+            document.getElementById('categoryName').textContent = category || 'بدون فئة';
+        }
+
+        function hideMainUI() {
+            document.getElementById('categoryDisplay').style.display = 'none';
+            document.getElementById('mainActions').style.display = 'none';
+            document.getElementById('itemsGrid').innerHTML = '';
+        }
+
+        function updateStats() {
+            document.getElementById('totalItems').textContent = items.length;
+            document.getElementById('easyCount').textContent = items.filter(i => i.difficulty === 1).length;
+            document.getElementById('mediumCount').textContent = items.filter(i => i.difficulty === 2).length;
+            document.getElementById('hardCount').textContent = items.filter(i => i.difficulty === 3).length;
+        }
+
+        function renderItems() {
+            const grid = document.getElementById('itemsGrid');
+            grid.innerHTML = items.map((item, index) => `
+                <div class="item-card">
+                    <div class="item-image">
+                        ${item.image
+                            ? `<img src="/images/${item.image}" alt="${item.text}">`
+                            : `<div class="no-image">لا توجد صورة</div>`
+                        }
+                        <div class="image-actions">
+                            <button onclick="showUrlModal(${index})">من رابط</button>
+                            <button onclick="uploadImage(${index})">من الجهاز</button>
+                            ${item.image ? `<button onclick="deleteImage(${index})">حذف</button>` : ''}
+                        </div>
+                    </div>
+                    <div class="item-content">
+                        <div class="item-number">عنصر #${index + 1}</div>
+                        <textarea class="item-text" onchange="updateText(${index}, this.value)">${item.text || ''}</textarea>
+                        <div class="difficulty-selector">
+                            <button class="difficulty-btn easy ${item.difficulty === 1 ? 'active' : ''}"
+                                onclick="updateDifficulty(${index}, 1)">سهل</button>
+                            <button class="difficulty-btn medium ${item.difficulty === 2 ? 'active' : ''}"
+                                onclick="updateDifficulty(${index}, 2)">متوسط</button>
+                            <button class="difficulty-btn hard ${item.difficulty === 3 ? 'active' : ''}"
+                                onclick="updateDifficulty(${index}, 3)">صعب</button>
+                        </div>
+                        <div class="item-actions">
+                            <button class="delete-btn" onclick="deleteItem(${index})">حذف العنصر</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function updateText(index, value) {
+            items[index].text = value;
+            await fetch(`/api/items/${index}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ field: 'text', value })
+            });
+        }
+
+        async function updateDifficulty(index, value) {
+            items[index].difficulty = value;
+            await fetch(`/api/items/${index}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ field: 'difficulty', value })
+            });
+            renderItems();
+            updateStats();
+        }
+
+        async function deleteItem(index) {
+            if (!confirm('هل أنت متأكد من حذف هذا العنصر؟')) return;
+
+            await fetch(`/api/items/${index}`, { method: 'DELETE' });
+            items.splice(index, 1);
+            renderItems();
+            updateStats();
+        }
+
+        async function addItem() {
+            const res = await fetch('/api/items', { method: 'POST' });
+            const data = await res.json();
+            if (data.success) {
+                items.push({ text: '', difficulty: 2, image: null });
+                renderItems();
+                updateStats();
+            }
+        }
+
+        function showUrlModal(index) {
+            currentItemIndex = index;
+            document.getElementById('imageUrlInput').value = '';
+            document.getElementById('urlModal').classList.add('show');
+        }
+
+        function closeUrlModal() {
+            document.getElementById('urlModal').classList.remove('show');
+            currentItemIndex = null;
+        }
+
+        async function submitImageUrl() {
+            const url = document.getElementById('imageUrlInput').value.trim();
+            if (!url) return;
+
+            try {
+                const res = await fetch(`/api/items/${currentItemIndex}/image-url`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    items[currentItemIndex].image = data.filename;
+                    renderItems();
+                    closeUrlModal();
+                } else {
+                    alert('فشل تحميل الصورة: ' + data.error);
+                }
+            } catch (err) {
+                alert('خطأ: ' + err.message);
+            }
+        }
+
+        function uploadImage(index) {
+            currentItemIndex = index;
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = async (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const buffer = await file.arrayBuffer();
+                    const res = await fetch(`/api/items/${index}/image`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': file.type },
+                        body: buffer
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        items[index].image = data.filename;
+                        renderItems();
+                    }
+                }
+            };
+            input.click();
+        }
+
+        async function deleteImage(index) {
+            if (!confirm('هل أنت متأكد من حذف الصورة؟')) return;
+
+            await fetch(`/api/items/${index}/image`, { method: 'DELETE' });
+            items[index].image = null;
+            renderItems();
+        }
+
+        function downloadZip() {
+            window.location.href = '/api/download';
+        }
+
+        function showRenameModal() {
+            document.getElementById('sessionNameInput').value = '';
+            document.getElementById('sessionCategoryInput').value = category;
+            document.getElementById('renameModal').classList.add('show');
+        }
+
+        function closeRenameModal() {
+            document.getElementById('renameModal').classList.remove('show');
+        }
+
+        async function submitRename() {
+            const name = document.getElementById('sessionNameInput').value.trim();
+            const newCategory = document.getElementById('sessionCategoryInput').value.trim();
+
+            const body = {};
+            if (name) body.name = name;
+            if (newCategory) body.category = newCategory;
+
+            await fetch(`/api/sessions/${currentSession}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+
+            if (newCategory) {
+                category = newCategory;
+                document.getElementById('categoryName').textContent = category;
+            }
+
+            closeRenameModal();
+            loadSessions();
+        }
+
+        function formatSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+    </script>
+</body>
+</html>

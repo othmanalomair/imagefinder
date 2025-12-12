@@ -1,0 +1,20 @@
+{
+  "category": "شخصيات مشهورة",
+  "items": [
+    {
+      "text": "ألبرت أينشتاين",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Einstein_1921_by_F_Schmutzer_-_restoration.jpg",
+      "difficulty": 1
+    },
+    {
+      "text": "ليوناردو دافنشي",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Leonardo_self.jpg",
+      "difficulty": 2
+    },
+    {
+      "text": "نيكولا تسلا",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/7/79/Tesla_circa_1890.jpeg",
+      "difficulty": 2
+    }
+  ]
+}
